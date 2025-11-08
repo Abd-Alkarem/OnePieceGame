@@ -147,10 +147,15 @@ function renderCharacterCards() {
         <div class="character-image-container">${imgHTML}</div>
         <div class="character-name">${character.name}</div>
         <div class="character-power">⚡ ${character.power}</div>
-        <div style="margin-top:8px;color:#777;font-size:.9em;">Drag to a role to place</div>
+        <div style="margin-top:8px;color:#777;font-size:.9em;">Tap to select, then tap a role</div>
     `;
     card.addEventListener('dragstart', dragStart);
     card.addEventListener('dragend', dragEnd);
+    
+    // Add touch support for mobile
+    card.addEventListener('touchstart', handleTouchStart);
+    card.addEventListener('click', handleCardClick);
+    
     container.appendChild(card);
 }
 
@@ -168,6 +173,7 @@ function rerollCharacter() {
 
 // Drag and Drop Functions
 let draggedCharacterIndex = null;
+let selectedCard = null;
 
 function dragStart(e) {
     draggedCharacterIndex = e.target.dataset.index;
@@ -179,6 +185,33 @@ function dragStart(e) {
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/html', e.target.innerHTML);
     }
+}
+
+// Touch and Click Support for Mobile
+function handleTouchStart(e) {
+    e.preventDefault();
+    handleCardClick(e);
+}
+
+function handleCardClick(e) {
+    const card = e.currentTarget;
+    
+    // Remove previous selection
+    if (selectedCard) {
+        selectedCard.classList.remove('selected');
+    }
+    
+    // Select this card
+    selectedCard = card;
+    card.classList.add('selected');
+    
+    // Show visual feedback
+    const slots = document.querySelectorAll('.slot');
+    slots.forEach(slot => {
+        if (!getCurrentPlayerData().team[slot.dataset.role]) {
+            slot.classList.add('slot-available');
+        }
+    });
 }
 
 function dragEnd(e) {
@@ -237,8 +270,13 @@ function renderTeamSlots() {
         const slotContent = slot.querySelector('.slot-content');
         const character = playerData.team[role];
         
+        // Remove old event listeners by cloning
+        const newSlot = slot.cloneNode(true);
+        slot.parentNode.replaceChild(newSlot, slot);
+        
         if (character) {
-            slot.classList.add('filled');
+            newSlot.classList.add('filled');
+            newSlot.classList.remove('slot-available');
             slotContent.innerHTML = `
                 <div class="character-card" style="margin: 0; cursor: default;">
                     <img src="${resolveImage(character)}" alt="${character.name}" class="character-image" onerror="this.onerror=null;this.src='${fallbackAvatarUrl('').concat('&name=')}'+encodeURIComponent('${character.name}')">
@@ -247,10 +285,46 @@ function renderTeamSlots() {
                 </div>
             `;
         } else {
-            slot.classList.remove('filled');
-            slotContent.innerHTML = '<p style="color: #999;">Drag character here</p>';
+            newSlot.classList.remove('filled');
+            newSlot.classList.remove('slot-available');
+            const newSlotContent = newSlot.querySelector('.slot-content');
+            newSlotContent.innerHTML = '<p style="color: #999;">Tap here to place</p>';
+            
+            // Add click handler for mobile
+            newSlot.addEventListener('click', handleSlotClick);
+            newSlot.addEventListener('touchend', handleSlotTouch);
         }
     });
+}
+
+// Handle slot click/touch for mobile
+function handleSlotClick(e) {
+    if (!selectedCard || !gameState.currentCharacter) return;
+    
+    const slot = e.currentTarget;
+    const role = slot.dataset.role;
+    const playerData = getCurrentPlayerData();
+    
+    // Only allow placing into empty slot
+    if (playerData.team[role]) return;
+    
+    // Place the character
+    playerData.team[role] = gameState.currentCharacter;
+    gameState.currentCharacter = null;
+    selectedCard.classList.remove('selected');
+    selectedCard = null;
+    
+    // Remove available highlighting
+    document.querySelectorAll('.slot-available').forEach(s => {
+        s.classList.remove('slot-available');
+    });
+    
+    advanceTurn();
+}
+
+function handleSlotTouch(e) {
+    e.preventDefault();
+    handleSlotClick(e);
 }
 
 // Removing after placement is disabled in this mode
