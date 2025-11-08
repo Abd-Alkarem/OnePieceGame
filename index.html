@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Piece Team Battle</title>
+    <link rel="stylesheet" href="styles-onepiece.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ ONE PIECE TEAM BATTLE ⚔️</h1>
+            <p class="subtitle">Build your crew and battle for supremacy!</p>
+        </header>
+
+        <div id="game-screen" class="game-screen">
+            <!-- Player Setup Screen -->
+            <div id="setup-screen" class="screen active">
+                <div class="start-content">
+                    <h2>⚓ Setup Your Battle ⚓</h2>
+                    
+                    <div class="setup-section">
+                        <label for="player-count">Number of Players:</label>
+                        <select id="player-count" class="player-count-select" onchange="updatePlayerInputs()">
+                            <option value="2">2 Players</option>
+                            <option value="3">3 Players</option>
+                            <option value="4">4 Players</option>
+                        </select>
+                    </div>
+
+                    <div id="player-names-container" class="player-names-container">
+                        <div class="player-name-input">
+                            <label for="player1-name">Player 1 Name:</label>
+                            <input type="text" id="player1-name" placeholder="Enter name" maxlength="20">
+                        </div>
+                        <div class="player-name-input">
+                            <label for="player2-name">Player 2 Name:</label>
+                            <input type="text" id="player2-name" placeholder="Enter name" maxlength="20">
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="startGameWithSetup()">Start Battle</button>
+                </div>
+            </div>
+
+            <!-- Start Screen -->
+            <div id="start-screen" class="screen">
+                <div class="start-content">
+                    <h2>Welcome Pirates!</h2>
+                    <p>Players take turns receiving ONE random character per turn</p>
+                    <p>Drag your character to a crew role to lock it in</p>
+                    <p>Each player gets ONE reroll in total</p>
+                    <p>When all roles are filled, the best crew wins!</p>
+                    <button class="btn btn-primary" onclick="startGame()">Start Battle</button>
+                </div>
+            </div>
+
+            <!-- Character Selection Screen -->
+            <div id="selection-screen" class="screen">
+                <div class="player-turn-indicator">
+                    <h2><span id="current-player-name">Player 1</span>'s Turn</h2>
+                    <p>You have <span id="rerolls-left">1</span> reroll remaining</p>
+                </div>
+
+                <div class="character-pool">
+                    <h3>Your Character</h3>
+                    <div id="character-cards" class="character-cards"></div>
+                    <button id="reroll-btn" class="btn btn-secondary" onclick="rerollCharacter()">
+                        🔄 Reroll
+                    </button>
+                </div>
+
+                <div class="team-builder">
+                    <h3>Build Your Crew</h3>
+                    <div class="team-slots">
+                        <div class="slot" data-role="captain" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                            <div class="slot-label">👑 Captain</div>
+                            <div class="slot-content"></div>
+                        </div>
+                        <div class="slot" data-role="vice-captain" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                            <div class="slot-label">⭐ Vice Captain</div>
+                            <div class="slot-content"></div>
+                        </div>
+                        <div class="slot" data-role="tank" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                            <div class="slot-label">🛡️ Tank</div>
+                            <div class="slot-content"></div>
+                        </div>
+                        <div class="slot" data-role="assassin" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                            <div class="slot-label">🗡️ Assassin</div>
+                            <div class="slot-content"></div>
+                        </div>
+                        <div class="slot" data-role="support1" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                            <div class="slot-label">💚 Support 1</div>
+                            <div class="slot-content"></div>
+                        </div>
+                        <div class="slot" data-role="support2" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                            <div class="slot-label">💚 Support 2</div>
+                            <div class="slot-content"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Confirm button removed in alternating mode -->
+            </div>
+
+            <!-- Results Screen -->
+            <div id="results-screen" class="screen">
+                <div class="results-content">
+                    <h2 id="winner-announcement">Winner Announcement</h2>
+                    
+                    <div id="teams-comparison" class="teams-comparison">
+                        <!-- Player teams will be dynamically generated -->
+                    </div>
+
+                    <button class="btn btn-primary" onclick="resetGame()">Play Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js" type="module"></script>
+</body>
+</html>

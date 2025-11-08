@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Verification - One Piece</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .stats h2 {
+            margin: 0;
+            color: #4CAF50;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .card.success {
+            border: 3px solid #4CAF50;
+        }
+        .card.error {
+            border: 3px solid #f44336;
+        }
+        .card img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .card h3 {
+            margin: 10px 0 5px 0;
+            font-size: 14px;
+            color: #333;
+        }
+        .card .status {
+            font-size: 12px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        .status.success {
+            background: #4CAF50;
+            color: white;
+        }
+        .status.error {
+            background: #f44336;
+            color: white;
+        }
+        .path {
+            font-size: 10px;
+            color: #666;
+            word-break: break-all;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏴‍☠️ One Piece Character Image Verification</h1>
+        <div class="stats">
+            <h2 id="stats">Loading...</h2>
+        </div>
+        <div class="grid" id="grid"></div>
+    </div>
+
+    <script type="module">
+        import { onePieceCharacters } from './characters.js';
+
+        let successCount = 0;
+        let errorCount = 0;
+        const grid = document.getElementById('grid');
+
+        onePieceCharacters.forEach((character, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            const img = document.createElement('img');
+            img.src = character.image;
+            
+            const name = document.createElement('h3');
+            name.textContent = `${character.icon} ${character.name}`;
+            
+            const status = document.createElement('div');
+            status.className = 'status';
+            
+            const path = document.createElement('div');
+            path.className = 'path';
+            path.textContent = character.image;
+            
+            img.onload = () => {
+                card.classList.add('success');
+                status.classList.add('success');
+                status.textContent = '✓ Loaded';
+                successCount++;
+                updateStats();
+            };
+            
+            img.onerror = () => {
+                card.classList.add('error');
+                status.classList.add('error');
+                status.textContent = '✗ Failed';
+                img.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><rect width="150" height="150" fill="%23ddd"/><text x="50%" y="50%" text-anchor="middle" dy=".3em" fill="%23999" font-size="16">Failed</text></svg>';
+                errorCount++;
+                updateStats();
+            };
+            
+            card.appendChild(img);
+            card.appendChild(name);
+            card.appendChild(status);
+            card.appendChild(path);
+            grid.appendChild(card);
+        });
+
+        function updateStats() {
+            const total = onePieceCharacters.length;
+            const checked = successCount + errorCount;
+            document.getElementById('stats').innerHTML = `
+                <div style="font-size: 24px; margin-bottom: 10px;">
+                    ${checked} / ${total} Checked
+                </div>
+                <div style="font-size: 18px;">
+                    <span style="color: #4CAF50;">✓ ${successCount} Success</span> | 
+                    <span style="color: #f44336;">✗ ${errorCount} Failed</span>
+                </div>
+                ${checked === total ? '<div style="margin-top: 10px; font-size: 16px;">Verification Complete!</div>' : ''}
+            `;
+        }
+
+        updateStats();
+    </script>
+</body>
+</html>
